@@ -1,62 +1,47 @@
 #include "sable_crescent.h"
 
-void verify_damm_checksum() {
-    const int quasigroup[10][10] = {
-        {0, 3, 1, 7, 5, 9, 8, 6, 4, 2}, {7, 0, 9, 2, 1, 5, 4, 8, 6, 3},
-        {4, 2, 0, 6, 8, 7, 1, 3, 5, 9}, {1, 7, 5, 0, 9, 8, 3, 4, 2, 6},
-        {6, 1, 2, 3, 0, 4, 5, 9, 7, 8}, {3, 6, 7, 4, 2, 0, 9, 5, 8, 1},
-        {5, 8, 6, 9, 7, 2, 0, 1, 3, 4}, {8, 9, 4, 5, 3, 6, 2, 0, 1, 7},
-        {9, 4, 3, 8, 6, 1, 7, 2, 0, 5}, {2, 5, 8, 1, 4, 3, 6, 7, 9, 0}};
-    std::string samples[2] = {"5724", "5725"};
-    int accepted = 0;
-    for (int s = 0; s < 2; ++s) {
-        int state = 0;
-        for (char ch : samples[s]) {
-            state = quasigroup[state][ch - '0'];
-        }
-        accepted += state == 0 ? 1 : 0;
+void locate_lowest_set_bit() {
+    unsigned int value = 0x5C800u;
+    unsigned int isolated = value & (0u - value);
+    int index = 0;
+    while (isolated > 1u) {
+        isolated >>= 1;
+        ++index;
     }
-    int result = accepted;
+    int result = value == 0u ? -1 : index;
     (void)result;
 }
 
-void to_lower_case_manual_offset() {
-    std::string s = "LOVELY Day 2026";
-    std::size_t lowered = 0;
-    for (std::size_t i = s.size(); i > 0; --i) {
-        char& c = s[i - 1];
-        if (c >= 'A' && c <= 'Z') {
-            c = static_cast<char>(c | 0x20);
-            ++lowered;
+void count_grid_paths_with_exact_cost() {
+    std::vector<std::vector<int>> cost = {{1, 2, 3}, {4, 1, 1}, {2, 3, 1}, {1, 1, 2}};
+    int rows = 4, cols = 3;
+    std::vector<std::vector<int>> best(rows, std::vector<int>(cols, 0));
+    std::vector<std::vector<long long>> ways(rows, std::vector<long long>(cols, 0));
+    best[0][0] = cost[0][0];
+    ways[0][0] = 1;
+    for (int r = 0; r < rows; ++r)
+        for (int c = 0; c < cols; ++c) {
+            if (r == 0 && c == 0) continue;
+            int from_up = r > 0 ? best[r - 1][c] : 1000000;
+            int from_left = c > 0 ? best[r][c - 1] : 1000000;
+            best[r][c] = (from_up < from_left ? from_up : from_left) + cost[r][c];
+            if (r > 0 && best[r - 1][c] == best[r][c] - cost[r][c]) ways[r][c] += ways[r - 1][c];
+            if (c > 0 && best[r][c - 1] == best[r][c] - cost[r][c]) ways[r][c] += ways[r][c - 1];
         }
-    }
-    (void)lowered;
-    (void)s;
-}
-
-void validate_sudoku_boxes() {
-    std::vector<std::string> board = {
-        "53..7....", "6..195...", ".98....6.", "8...6...3", "4..8.3..1",
-        "7...2...6", ".6....28.", "...419..5", "....8..79"};
-    int invalid_boxes = 0;
-    for (int box = 0; box < 9; ++box) {
-        int mask = 0;
-        bool bad = false;
-        for (int k = 0; k < 9; ++k) {
-            char ch = board[(box / 3) * 3 + k / 3][(box % 3) * 3 + k % 3];
-            if (ch == '.') continue;
-            int bit = 1 << (ch - '0');
-            if (mask & bit) bad = true;
-            mask |= bit;
-        }
-        if (bad) invalid_boxes++;
-    }
-    int result = invalid_boxes;
+    long long result = best[rows - 1][cols - 1] * 100 + ways[rows - 1][cols - 1];
     (void)result;
 }
 
-void small_factorial() {
-    int result = 1;
-    for (int i = 1; i <= 6; ++i) result *= i;
+void barycentric_inside_test() {
+    long long ax = 0, ay = 0, bx = 10, by = 0, cx = 0, cy = 10;
+    long long px = 3, py = 3;
+    long long denominator = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
+    long long w1_num = (by - cy) * (px - cx) + (cx - bx) * (py - cy);
+    long long w2_num = (cy - ay) * (px - cx) + (ax - cx) * (py - cy);
+    long long w3_num = denominator - w1_num - w2_num;
+    bool inside = false;
+    if (denominator > 0) inside = w1_num >= 0 && w2_num >= 0 && w3_num >= 0;
+    else if (denominator < 0) inside = w1_num <= 0 && w2_num <= 0 && w3_num <= 0;
+    int result = inside ? 1 : 0;
     (void)result;
 }

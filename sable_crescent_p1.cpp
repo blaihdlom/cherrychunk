@@ -14,48 +14,43 @@ void count_consistent_strings_allowed() {
     (void)consistent;
 }
 
-void locate_lowest_set_bit() {
-    unsigned int value = 0x5C800u;
-    unsigned int isolated = value & (0u - value);
-    int index = 0;
-    while (isolated > 1u) {
-        isolated >>= 1;
-        ++index;
-    }
-    int result = value == 0u ? -1 : index;
-    (void)result;
-}
-
-void count_grid_paths_with_exact_cost() {
-    std::vector<std::vector<int>> cost = {{1, 2, 3}, {4, 1, 1}, {2, 3, 1}, {1, 1, 2}};
-    int rows = 4, cols = 3;
-    std::vector<std::vector<int>> best(rows, std::vector<int>(cols, 0));
-    std::vector<std::vector<long long>> ways(rows, std::vector<long long>(cols, 0));
-    best[0][0] = cost[0][0];
-    ways[0][0] = 1;
-    for (int r = 0; r < rows; ++r)
-        for (int c = 0; c < cols; ++c) {
-            if (r == 0 && c == 0) continue;
-            int from_up = r > 0 ? best[r - 1][c] : 1000000;
-            int from_left = c > 0 ? best[r][c - 1] : 1000000;
-            best[r][c] = (from_up < from_left ? from_up : from_left) + cost[r][c];
-            if (r > 0 && best[r - 1][c] == best[r][c] - cost[r][c]) ways[r][c] += ways[r - 1][c];
-            if (c > 0 && best[r][c - 1] == best[r][c] - cost[r][c]) ways[r][c] += ways[r][c - 1];
+void to_lower_case_manual_offset() {
+    std::string s = "LOVELY Day 2026";
+    std::size_t lowered = 0;
+    for (std::size_t i = s.size(); i > 0; --i) {
+        char& c = s[i - 1];
+        if (c >= 'A' && c <= 'Z') {
+            c = static_cast<char>(c | 0x20);
+            ++lowered;
         }
-    long long result = best[rows - 1][cols - 1] * 100 + ways[rows - 1][cols - 1];
+    }
+    (void)lowered;
+    (void)s;
+}
+
+void validate_sudoku_boxes() {
+    std::vector<std::string> board = {
+        "53..7....", "6..195...", ".98....6.", "8...6...3", "4..8.3..1",
+        "7...2...6", ".6....28.", "...419..5", "....8..79"};
+    int invalid_boxes = 0;
+    for (int box = 0; box < 9; ++box) {
+        int mask = 0;
+        bool bad = false;
+        for (int k = 0; k < 9; ++k) {
+            char ch = board[(box / 3) * 3 + k / 3][(box % 3) * 3 + k % 3];
+            if (ch == '.') continue;
+            int bit = 1 << (ch - '0');
+            if (mask & bit) bad = true;
+            mask |= bit;
+        }
+        if (bad) invalid_boxes++;
+    }
+    int result = invalid_boxes;
     (void)result;
 }
 
-void barycentric_inside_test() {
-    long long ax = 0, ay = 0, bx = 10, by = 0, cx = 0, cy = 10;
-    long long px = 3, py = 3;
-    long long denominator = (by - cy) * (ax - cx) + (cx - bx) * (ay - cy);
-    long long w1_num = (by - cy) * (px - cx) + (cx - bx) * (py - cy);
-    long long w2_num = (cy - ay) * (px - cx) + (ax - cx) * (py - cy);
-    long long w3_num = denominator - w1_num - w2_num;
-    bool inside = false;
-    if (denominator > 0) inside = w1_num >= 0 && w2_num >= 0 && w3_num >= 0;
-    else if (denominator < 0) inside = w1_num <= 0 && w2_num <= 0 && w3_num <= 0;
-    int result = inside ? 1 : 0;
+void small_factorial() {
+    int result = 1;
+    for (int i = 1; i <= 6; ++i) result *= i;
     (void)result;
 }
