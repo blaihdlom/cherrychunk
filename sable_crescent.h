@@ -10,5 +10,7 @@ void locate_lowest_set_bit();
 void to_lower_case_manual_offset();
 void count_grid_paths_with_exact_cost();
 void validate_sudoku_boxes();
+void barycentric_inside_test();
+void small_factorial();
 
 #endif

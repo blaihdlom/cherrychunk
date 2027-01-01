@@ -11,6 +11,8 @@ int main() {
     to_lower_case_manual_offset();
     count_grid_paths_with_exact_cost();
     validate_sudoku_boxes();
+    barycentric_inside_test();
+    small_factorial();
     eager_orbit();
     mellow_bridge();
     return silver_meadow();
